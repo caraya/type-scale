@@ -30,8 +30,8 @@
 						<h2 class="text-xl font-semibold mb-6 text-white">Controls</h2>
 						<div class="space-y-6">
 							<div>
-								<label for="baseSize" class="block text-sm font-medium text-gray-400 mb-2">Base Size (px)</label>
-								<input type="number" id="baseSize" value="16" class="w-full bg-gray-700 border-gray-600 text-white rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+								<label for="baseSize" class="block text-sm font-medium text-gray-400 mb-2">Base Size (rem)</label>
+								<input type="number" id="baseSize" value="1" step="0.1" class="w-full bg-gray-700 border-gray-600 text-white rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
 							</div>
 							<div>
 								<label for="scale" class="block text-sm font-medium text-gray-400 mb-2">Scale</label>
@@ -128,37 +128,39 @@
 			let activeFontFamily = 'Inter';
 			
 			function generateScale() {
-				const baseSize = parseFloat(baseSizeInput.value) || 16;
+				const baseSizeRem = parseFloat(baseSizeInput.value) || 1; // Base size is now in rem
 				const scale = parseFloat(scaleInput.value) || 1.333;
 				const stepsUp = parseInt(stepsUpInput.value) || 6;
 				const stepsDown = parseInt(stepsDownInput.value) || 3;
+				// Get the browser's actual root font size in pixels to calculate px values for display
+				const rootPixelSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
 				
 				let scaleData = [];
 				
 				// Generate sizes smaller than the base
 				for (let i = stepsDown; i > 0; i--) {
-					const size = baseSize / Math.pow(scale, i);
+					const remValue = baseSizeRem / Math.pow(scale, i);
 					scaleData.push({
 						step: -i,
-						px: parseFloat(size.toFixed(3)),
-						rem: parseFloat((size / baseSize).toFixed(3))
+						px: parseFloat((remValue * rootPixelSize).toFixed(3)),
+						rem: parseFloat(remValue.toFixed(3))
 						});
 					}
 					
 					// Add the base size
 					scaleData.push({
 						step: 0,
-						px: baseSize,
-						rem: 1
+						px: parseFloat((baseSizeRem * rootPixelSize).toFixed(3)),
+						rem: baseSizeRem
 						});
 						
 						// Generate sizes larger than the base
 						for (let i = 1; i <= stepsUp; i++) {
-							const size = baseSize * Math.pow(scale, i);
+							const remValue = baseSizeRem * Math.pow(scale, i);
 							scaleData.push({
 								step: i,
-								px: parseFloat(size.toFixed(3)),
-								rem: parseFloat((size / baseSize).toFixed(3))
+								px: parseFloat((remValue * rootPixelSize).toFixed(3)),
+								rem: parseFloat(remValue.toFixed(3))
 								});
 							}
 							
